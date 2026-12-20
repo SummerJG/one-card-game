@@ -13,8 +13,8 @@ function chooseSuit(p,done){if(p!==0){active=best(ps[p].hand);done();return}lock
 function play(p,i){if(lock||!can(ps[p].hand[i]))return;let c=ps[p].hand.splice(i,1)[0];pile.push(c);let msg="",skip=false,attacked=(p+dir+4)%4;
  if(c.rank==="2"){pendingAttack+=2;msg=ps[p].name+"의 2 공격! "+ps[attacked].name+"에게 누적 "+pendingAttack+"장 공격이 걸렸습니다. 같은 2로 받아칠 수 있습니다."}
  else if(pendingAttack>0){pendingAttack=0;active=c.suit;msg=ps[p].name+"가 2 공격을 받아쳤습니다! 다음 사람에게 2장 공격.";pendingAttack=2}
- else if(c.joker){for(let n=0;n<5;n++)draw(attacked);msg=ps[p].name+"의 조커 공격! "+ps[attacked].name+"가 카드 5장을 뽑습니다.";skip=true}
- else if(c.rank==="A"){for(let n=0;n<3;n++)draw(attacked);msg=ps[p].name+"의 A 공격! "+ps[attacked].name+"가 카드 3장을 뽑습니다.";skip=true}
+ else if(c.joker){for(let n=0;n<7;n++)draw(attacked);msg=ps[p].name+"의 컬러 조커 공격! "+ps[attacked].name+"가 카드 7장을 뽑습니다.";skip=true}
+ else if(c.rank==="A"){for(let n=0;n<3;n++)draw(attacked);active=c.suit;msg=ps[p].name+"의 A 공격! "+ps[attacked].name+"가 카드 3장을 뽑습니다.";skip=true}
  else if(c.rank==="K"){dir*=-1;msg=ps[p].name+"가 방향을 전환했습니다."}
  else if(c.rank==="J"){msg=ps[p].name+"가 무늬 변경 카드를 냈습니다."}
  else active=c.suit;

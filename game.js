@@ -12,23 +12,23 @@ function announce(t){$("status").textContent=t;$("toast").hidden=true;lock=false
 function chooseSuit(p,done){if(p!==0){active=best(ps[p].hand);done();return}lock=true;$("toast").innerHTML="바꿀 무늬를 선택하세요";suits.forEach(s=>{let b=document.createElement("button");b.className="suit-choice";b.textContent=symbols[s]+" "+suitNames[s];b.onclick=e=>{e.stopPropagation();active=s;$("toast").hidden=true;lock=false;done()};$("toast").append(b)});$("toast").hidden=false}
 function play(p,i){if(lock||!can(ps[p].hand[i]))return;let c=ps[p].hand.splice(i,1)[0];pile.push(c);let msg="",skip=false,extra=false,attacked=(p+dir+4)%4;
  if(c.rank==="A"){pendingA=true;pendingAttack=0;active=c.suit;msg=ps[p].name+"의 A 공격! "+ps[attacked].name+"에게 3장 공격이 넘어갑니다. A로 받아칠 수 있습니다."}
- else if(c.rank==="2"){pendingAttack+=2;msg=ps[p].name+"의 2 공격! "+ps[attacked].name+"에게 누적 "+pendingAttack+"장 공격이 걸렸습니다. 같은 2로 받아칠 수 있습니다."}
+ else if(c.rank==="2"){pendingAttack=2;msg=ps[p].name+"의 2 공격! "+ps[attacked].name+"에게 2장 공격이 넘어갑니다. 2로 받아칠 수 있습니다."}
  else if(pendingAttack>0){pendingAttack=0;active=c.suit;msg=ps[p].name+"가 2 공격을 받아쳤습니다! 다음 사람에게 2장 공격.";pendingAttack=2}
- else if(c.joker){for(let n=0;n<7;n++)draw(attacked);msg=ps[p].name+"의 컬러 조커 공격! "+ps[attacked].name+"가 카드 7장을 뽑습니다.";skip=true}
+ else if(c.joker){let penalty=c.joker==="joker_red"?7:5;for(let n=0;n<penalty;n++)draw(attacked);msg=ps[p].name+"의 "+(penalty===7?"컬러":"흑백")+" 조커 공격! "+ps[attacked].name+"가 카드 "+penalty+"장을 뽑습니다.";skip=true}
  else if(c.rank==="K"){active=c.suit;extra=true;msg=ps[p].name+"가 K를 냈습니다! 카드 한 장을 더 낼 수 있습니다."}
  else if(c.rank==="Q"){dir*=-1;active=c.suit;msg=ps[p].name+"가 Q를 내서 진행 방향을 바꿨습니다."}
  else if(c.rank==="J"){active=c.suit;skip=true;msg=ps[p].name+"가 J를 내서 다음 사람을 건너뜁니다."}
  else active=c.suit;
  if(!ps[p].hand.length){alert(ps[p].name+" 승리!");location.reload();return}
  const advance=()=>{if(extra){turn=p;drew=false;render();if(msg)announce(msg);return}next();if(skip)next();render();if(msg)announce(msg);else if(turn)setTimeout(ai,450)};
- if(c.joker)chooseSuit(p,advance);else advance()
+ if(c.joker||c.rank==="7")chooseSuit(p,advance);else advance()
 }
 function best(h){let count={};h.forEach(c=>{if(c.suit)count[c.suit]=(count[c.suit]||0)+1});return Object.keys(count).sort((a,b)=>count[b]-count[a])[0]||"hearts"}
-function ai(){if(!turn||lock)return;let i=ps[turn].hand.findIndex(can);if(i<0){if(pendingA){for(let k=0;k<3;k++)draw(turn);pendingA=false;$("status").textContent=ps[turn].name+"가 A 공격을 막지 못해 3장을 뽑았습니다."}else if(pendingAttack>0){let n=pendingAttack;for(let k=0;k<n;k++)draw(turn);pendingAttack=0;$("status").textContent=ps[turn].name+"가 공격을 막지 못해 "+n+"장을 뽑았습니다."}else draw(turn);next();render();if(turn)setTimeout(ai,450);return}play(turn,i)}
+function ai(){if(!turn||lock)return;let i=ps[turn].hand.findIndex(can);if(i<0){if(pendingA){for(let k=0;k<3;k++)draw(turn);pendingA=false;$("status").textContent=ps[turn].name+"가 A 공격을 막지 못해 3장을 뽑았습니다."}else if(pendingAttack>0){for(let k=0;k<2;k++)draw(turn);pendingAttack=0;$("status").textContent=ps[turn].name+"가 2 공격을 막지 못해 2장을 뽑았습니다."}else draw(turn);next();render();if(turn)setTimeout(ai,450);return}play(turn,i)}
 function start(){pendingAttack=0;pendingA=false;deck=newDeck();ps=["나","민트","코코아","라떼"].map(name=>({name,hand:[]}));for(let n=0;n<deal;n++)ps.forEach(p=>p.hand.push(deck.pop()));let first=deck.pop();while(first.joker||["A","2","J","K"].includes(first.rank)){deck.unshift(first);first=deck.pop()}pile=[first];active=first.suit;turn=0;dir=1;drew=false;$("setup").hidden=true;$("game").hidden=false;render()}
 document.querySelectorAll("[data-n]").forEach(b=>{b.addEventListener("click",()=>{deal=Number(b.dataset.n);document.querySelectorAll("[data-n]").forEach(x=>x.classList.toggle("selected",x===b));$("setup").dataset.deal=String(deal)})});
 $("start").addEventListener("click",start);
-$("draw").onclick=()=>{if(turn!==0||drew||((pendingAttack===0&&!pendingA)&&ps[0].hand.some(can)))return;if(pendingA){for(let k=0;k<3;k++)draw(0);pendingA=false;drew=true;$("status").textContent="A 공격을 막지 못해 3장을 뽑았습니다."}else if(pendingAttack>0){let n=pendingAttack;for(let k=0;k<n;k++)draw(0);pendingAttack=0;drew=true;$("status").textContent="공격을 막지 못해 "+n+"장을 뽑았습니다."}else drew=draw(0);render();if(!pendingAttack&&drew&&!ps[0].hand.some(can))$("status").textContent="낼 수 있는 카드가 없어 턴을 넘기세요."};
+$("draw").onclick=()=>{if(turn!==0||drew||((pendingAttack===0&&!pendingA)&&ps[0].hand.some(can)))return;if(pendingA){for(let k=0;k<3;k++)draw(0);pendingA=false;drew=true;$("status").textContent="A 공격을 막지 못해 3장을 뽑았습니다."}else if(pendingAttack>0){for(let k=0;k<2;k++)draw(0);pendingAttack=0;drew=true;$("status").textContent="2 공격을 막지 못해 2장을 뽑았습니다."}else drew=draw(0);render();if(!pendingAttack&&drew&&!ps[0].hand.some(can))$("status").textContent="낼 수 있는 카드가 없어 턴을 넘기세요."};
 $("pass").onclick=()=>{if(turn!==0||!drew)return;next();render();if(turn)setTimeout(ai,450)};
 $("one").onclick=()=>{$("status").textContent=ps[0].hand.length===1?"원카드 선언!":"카드가 한 장일 때 선언하세요."};
 document.querySelector('[data-n="7"]').classList.add("selected");

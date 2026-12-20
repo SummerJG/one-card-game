@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#171717"/>
+<rect x="112" y="76" width="210" height="292" rx="22" fill="#faf7ef" stroke="#d4b46b" stroke-width="12" transform="rotate(-13 217 222)"/>
+<rect x="190" y="124" width="210" height="292" rx="22" fill="#faf7ef" stroke="#d4b46b" stroke-width="12" transform="rotate(9 295 270)"/>
+<text x="215" y="210" font-size="70" font-family="Georgia" font-weight="bold" fill="#b3263c">A</text>
+<text x="295" y="320" text-anchor="middle" font-size="130" font-family="Georgia" fill="#20232a">♠</text>
+<text x="295" y="375" text-anchor="middle" font-size="32" font-family="Arial" font-weight="bold" fill="#20232a">ONE CARD</text>
+</svg>

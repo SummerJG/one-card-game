@@ -18,12 +18,12 @@ function play(p,i){if(lock||!can(ps[p].hand[i]))return;let c=ps[p].hand.splice(i
  else if(pendingJoker>0){let penalty=c.joker==="joker_red"?7:5;pendingDamage+=penalty;pendingJoker=penalty;msg=ps[p].name+"가 조커로 방어했습니다! 공격이 누적되어 현재 "+pendingDamage+"장입니다."}
  else if(pendingAttack>0&&c.rank==="3"){pendingDamage=0;pendingAttack=0;pendingAttackColor=null;pendingAttackSuit=null;pendingA=false;pendingJoker=0;msg=ps[p].name+"가 같은 문양의 3으로 2 공격을 무효화했습니다!"}
  else if(pendingAttack>0){
-  if(c.rank==="2"){pendingDamage+=2;pendingAttack=2;pendingAttackSuit=c.suit;pendingAttackColor=(c.suit==="hearts"||c.suit==="diamonds")}
+  if(c.rank==="2"){pendingDamage+=2;pendingAttack=2;active=c.suit;pendingAttackSuit=c.suit;pendingAttackColor=(c.suit==="hearts"||c.suit==="diamonds")}
   else if(c.rank==="A"){pendingDamage+=3;pendingAttack=0;pendingA=true;pendingAttackColor=null;pendingAttackSuit=null}
   else{let penalty=c.joker==="joker_red"?7:5;pendingDamage+=penalty;pendingAttack=0;pendingJoker=penalty;pendingAttackColor=null;pendingAttackSuit=null}
   msg=ps[p].name+"가 공격 카드로 방어했습니다! 누적 공격은 "+pendingDamage+"장입니다."
  } else if(c.rank==="A"){pendingA=true;pendingDamage=3;pendingAttackColor=(c.suit==="hearts"||c.suit==="diamonds");active=c.suit;msg=ps[p].name+"가 A를 내서 "+ps[attacked].name+"에게 3장 공격을 했습니다. A 또는 같은 색 조커로 방어할 수 있습니다."}
- else if(c.rank==="2"){pendingAttack=2;pendingDamage=2;pendingAttackSuit=c.suit;pendingAttackColor=(c.suit==="hearts"||c.suit==="diamonds");msg=ps[p].name+"가 2를 내서 "+ps[attacked].name+"에게 2장 공격을 했습니다. 같은 색의 2, A 또는 조커로 방어할 수 있습니다."}
+ else if(c.rank==="2"){pendingAttack=2;pendingDamage=2;active=c.suit;pendingAttackSuit=c.suit;pendingAttackColor=(c.suit==="hearts"||c.suit==="diamonds");msg=ps[p].name+"가 2를 내서 "+ps[attacked].name+"에게 2장 공격을 했습니다. 같은 색의 2, A 또는 조커로 방어할 수 있습니다."}
  else if(c.joker){let penalty=c.joker==="joker_red"?7:5;pendingJoker=penalty;pendingDamage=penalty;msg=ps[p].name+"가 "+(penalty===7?"컬러":"흑백")+" 조커를 내서 "+ps[attacked].name+"에게 "+penalty+"장 공격을 했습니다. 조커로 방어할 수 있습니다."}
  else if(c.rank==="K"){active=c.suit;extra=true;msg=ps[p].name+"가 K를 내서 한 장 더 낼 기회를 얻었습니다."}
  else if(c.rank==="Q"){dir*=-1;active=c.suit;msg=ps[p].name+"가 Q를 내서 진행 방향을 바꿨습니다."}

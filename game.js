@@ -27,7 +27,7 @@ function ai(){if(!turn||lock)return;let i=ps[turn].hand.findIndex(can);if(i<0){i
 function start(){pendingAttack=0;deck=newDeck();ps=["나","민트","코코아","라떼"].map(name=>({name,hand:[]}));for(let n=0;n<deal;n++)ps.forEach(p=>p.hand.push(deck.pop()));let first=deck.pop();while(first.joker||["A","2","J","K"].includes(first.rank)){deck.unshift(first);first=deck.pop()}pile=[first];active=first.suit;turn=0;dir=1;drew=false;$("setup").hidden=true;$("game").hidden=false;render()}
 document.querySelectorAll("[data-n]").forEach(b=>{b.addEventListener("click",()=>{deal=Number(b.dataset.n);document.querySelectorAll("[data-n]").forEach(x=>x.classList.toggle("selected",x===b));$("setup").dataset.deal=String(deal)})});
 $("start").addEventListener("click",start);
-$("draw").onclick=()=>{if(turn!==0||drew||(pendingAttack===0&&ps[0].hand.some(can)))return;if(pendingAttack>0){let n=pendingAttack;for(let k=0;k<n;k++)draw(0);pendingAttack=0;$("status").textContent="공격을 막지 못해 "+n+"장을 뽑았습니다."}else drew=draw(0);render();if(!pendingAttack&&drew&&!ps[0].hand.some(can))$("status").textContent="낼 수 있는 카드가 없어 턴을 넘기세요."};
+$("draw").onclick=()=>{if(turn!==0||drew||(pendingAttack===0&&ps[0].hand.some(can)))return;if(pendingAttack>0){let n=pendingAttack;for(let k=0;k<n;k++)draw(0);pendingAttack=0;drew=true;$("status").textContent="공격을 막지 못해 "+n+"장을 뽑았습니다."}else drew=draw(0);render();if(!pendingAttack&&drew&&!ps[0].hand.some(can))$("status").textContent="낼 수 있는 카드가 없어 턴을 넘기세요."};
 $("pass").onclick=()=>{if(turn!==0||!drew)return;next();render();if(turn)setTimeout(ai,450)};
 $("one").onclick=()=>{$("status").textContent=ps[0].hand.length===1?"원카드 선언!":"카드가 한 장일 때 선언하세요."};
 document.querySelector('[data-n="7"]').classList.add("selected");

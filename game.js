@@ -35,3 +35,5 @@ $("draw").onclick=()=>{if(turn!==0||drew||((pendingAttack===0&&!pendingA&&pendin
 $("pass").onclick=()=>{if(turn!==0||!drew)return;next();render();if(turn)setTimeout(ai,1100)};
 $("one").onclick=()=>{$("status").textContent=ps[0].hand.length===1?"원카드 선언!":"카드가 한 장일 때 선언하세요."};
 document.querySelector('[data-n="7"]').classList.add("selected");
+
+$("showRules").onclick=()=>{$("rulesPanel").hidden=false};$("closeRules").onclick=()=>{$("rulesPanel").hidden=true};$("rulesPanel").addEventListener("click",e=>{if(e.target===$("rulesPanel"))$("rulesPanel").hidden=true});

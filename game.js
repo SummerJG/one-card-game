@@ -21,7 +21,7 @@ function play(p,i){if(lock||!can(ps[p].hand[i]))return;let c=ps[p].hand.splice(i
  else active=c.suit;
  if(!ps[p].hand.length){alert(ps[p].name+" 승리!");location.reload();return}
  const advance=()=>{if(extra){turn=p;drew=false;render();if(msg)announce(msg);return}next();if(skip)next();render();if(msg)announce(msg);else if(turn)setTimeout(ai,1100)};
- if(c.joker||c.rank==="7")chooseSuit(p,advance);else advance()
+ if(c.rank==="7")chooseSuit(p,advance);else advance()
 }
 function best(h){let count={};h.forEach(c=>{if(c.suit)count[c.suit]=(count[c.suit]||0)+1});return Object.keys(count).sort((a,b)=>count[b]-count[a])[0]||"hearts"}
 function ai(){if(!turn||lock)return;let i=ps[turn].hand.findIndex(can);if(i<0){if(pendingA){for(let k=0;k<3;k++)draw(turn);pendingA=false;$("status").textContent=ps[turn].name+"가 A 공격을 막지 못해 3장을 뽑았습니다."}else if(pendingAttack>0){for(let k=0;k<2;k++)draw(turn);pendingAttack=0;$("status").textContent=ps[turn].name+"가 2 공격을 막지 못해 2장을 뽑았습니다."}else draw(turn);next();render();if(turn)setTimeout(ai,1100);return}play(turn,i)}

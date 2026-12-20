@@ -1,33 +1,34 @@
 const suits=["spades","hearts","clubs","diamonds"],symbols={spades:"♠",hearts:"♥",clubs:"♣",diamonds:"♦"},suitNames={spades:"스페이드",hearts:"하트",clubs:"클로버",diamonds:"다이아몬드"},ranks=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-let ps=[],deck=[],pile=[],turn=0,dir=1,deal=7,active,lock=false,drew=false,pendingAttack=0;
+let ps=[],deck=[],pile=[],turn=0,dir=1,deal=7,active,lock=false,drew=false,pendingAttack=0,pendingA=false;
 const $=x=>document.getElementById(x);
 function cardImage(c,back=false){let red=!!(c&&(c.suit==="hearts"||c.suit==="diamonds"||c.joker==="joker_red")),color=red?"#b3263c":"#20232a",symbol=back?"♠":(c&&c.joker?"★":symbols[c.suit]),label=back?"":(c&&c.joker?"JOKER":c.rank);let body=back?'<rect x="5" y="5" width="230" height="326" rx="18" fill="#681f2c" stroke="#d4b46b" stroke-width="6"/><rect x="18" y="18" width="204" height="300" rx="12" fill="none" stroke="#d4b46b" stroke-width="2"/><text x="120" y="205" text-anchor="middle" font-size="112" fill="#e4c77d">♠</text>':'<rect x="5" y="5" width="230" height="326" rx="18" fill="#faf7ef" stroke="#927b5a" stroke-width="4"/><text x="22" y="58" font-family="Georgia" font-size="38" font-weight="bold" fill="'+color+'">'+label+'</text><text x="120" y="205" text-anchor="middle" font-family="Georgia" font-size="'+(c.joker?62:100)+'" fill="'+color+'">'+symbol+'</text><text x="120" y="290" text-anchor="middle" font-family="Georgia" font-size="24" fill="'+color+'">'+(c.joker?"WILD":label+" · "+symbol)+'</text>';return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 336">'+body+'</svg>')}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function newDeck(){let a=[];suits.forEach(s=>ranks.forEach(r=>a.push({suit:s,rank:r})));a.push({joker:"joker_red"},{joker:"joker_black"});return shuffle(a)}
 function draw(p){if(!deck.length&&pile.length>1){let top=pile.pop();deck=shuffle(pile);pile=[top]}if(deck.length){ps[p].hand.push(deck.pop());return true}return false}
-function can(c){if(pendingAttack>0)return c.rank==="2";let t=pile.at(-1);return !!c.joker||!!t.joker||c.rank===t.rank||c.suit===active}
+function can(c){if(pendingA)return c.rank==="A";if(pendingAttack>0)return c.rank==="2";let t=pile.at(-1);return !!c.joker||!!t.joker||c.rank===t.rank||c.suit===active}
 function next(){turn=(turn+dir+4)%4;drew=false}
 function render(){$("top").src=cardImage(pile.at(-1));$("drawCard").src=cardImage(null,true);$("turn").textContent=turn?ps[turn].name+"의 차례":"당신의 차례";$("turn").className=turn===0?"my-turn":"ai-turn";$("opponents").innerHTML="";ps.slice(1).forEach(p=>{let box=document.createElement("div");box.className="opponent"+(ps.indexOf(p)===turn?" active-turn":"");let name=document.createElement("strong");name.textContent=p.name+" · "+p.hand.length+"장";let backs=document.createElement("div");backs.className="opponent-cards";for(let i=0;i<Math.min(p.hand.length,10);i++){let im=document.createElement("img");im.src=cardImage(null,true);im.alt="상대 카드";backs.append(im)}box.append(name,backs);$("opponents").append(box)});$("count").textContent=ps[0].hand.length+"장";$("hand").innerHTML="";ps[0].hand.forEach((c,i)=>{let b=document.createElement("button");b.className="card "+(can(c)?"playable":"");b.disabled=turn!==0||lock||!can(c);let im=document.createElement("img");im.src=cardImage(c);b.append(im);b.onclick=()=>play(0,i);$("hand").append(b)});$("draw").disabled=turn!==0||lock||drew||(pendingAttack===0&&ps[0].hand.some(can));$("pass").disabled=turn!==0||lock||!drew}
 function announce(t){$("status").textContent=t;$("toast").hidden=true;lock=false;render();if(turn)setTimeout(ai,650)}
 function chooseSuit(p,done){if(p!==0){active=best(ps[p].hand);done();return}lock=true;$("toast").innerHTML="바꿀 무늬를 선택하세요";suits.forEach(s=>{let b=document.createElement("button");b.className="suit-choice";b.textContent=symbols[s]+" "+suitNames[s];b.onclick=e=>{e.stopPropagation();active=s;$("toast").hidden=true;lock=false;done()};$("toast").append(b)});$("toast").hidden=false}
-function play(p,i){if(lock||!can(ps[p].hand[i]))return;let c=ps[p].hand.splice(i,1)[0];pile.push(c);let msg="",skip=false,attacked=(p+dir+4)%4;
- if(c.rank==="2"){pendingAttack+=2;msg=ps[p].name+"의 2 공격! "+ps[attacked].name+"에게 누적 "+pendingAttack+"장 공격이 걸렸습니다. 같은 2로 받아칠 수 있습니다."}
+function play(p,i){if(lock||!can(ps[p].hand[i]))return;let c=ps[p].hand.splice(i,1)[0];pile.push(c);let msg="",skip=false,extra=false,attacked=(p+dir+4)%4;
+ if(c.rank==="A"){pendingA=true;pendingAttack=0;active=c.suit;msg=ps[p].name+"의 A 공격! "+ps[attacked].name+"에게 3장 공격이 넘어갑니다. A로 받아칠 수 있습니다."}
+ else if(c.rank==="2"){pendingAttack+=2;msg=ps[p].name+"의 2 공격! "+ps[attacked].name+"에게 누적 "+pendingAttack+"장 공격이 걸렸습니다. 같은 2로 받아칠 수 있습니다."}
  else if(pendingAttack>0){pendingAttack=0;active=c.suit;msg=ps[p].name+"가 2 공격을 받아쳤습니다! 다음 사람에게 2장 공격.";pendingAttack=2}
  else if(c.joker){for(let n=0;n<7;n++)draw(attacked);msg=ps[p].name+"의 컬러 조커 공격! "+ps[attacked].name+"가 카드 7장을 뽑습니다.";skip=true}
- else if(c.rank==="A"){for(let n=0;n<3;n++)draw(attacked);active=c.suit;msg=ps[p].name+"의 A 공격! "+ps[attacked].name+"가 카드 3장을 뽑습니다.";skip=true}
- else if(c.rank==="K"){dir*=-1;msg=ps[p].name+"가 방향을 전환했습니다."}
- else if(c.rank==="J"){msg=ps[p].name+"가 무늬 변경 카드를 냈습니다."}
+ else if(c.rank==="K"){active=c.suit;extra=true;msg=ps[p].name+"가 K를 냈습니다! 카드 한 장을 더 낼 수 있습니다."}
+ else if(c.rank==="Q"){dir*=-1;active=c.suit;msg=ps[p].name+"가 Q를 내서 진행 방향을 바꿨습니다."}
+ else if(c.rank==="J"){active=c.suit;skip=true;msg=ps[p].name+"가 J를 내서 다음 사람을 건너뜁니다."}
  else active=c.suit;
  if(!ps[p].hand.length){alert(ps[p].name+" 승리!");location.reload();return}
- const advance=()=>{next();if(skip)next();render();if(msg)announce(msg);else if(turn)setTimeout(ai,450)};
- if(c.joker||c.rank==="J")chooseSuit(p,advance);else advance()
+ const advance=()=>{if(extra){turn=p;drew=false;render();if(msg)announce(msg);return}next();if(skip)next();render();if(msg)announce(msg);else if(turn)setTimeout(ai,450)};
+ if(c.joker)chooseSuit(p,advance);else advance()
 }
 function best(h){let count={};h.forEach(c=>{if(c.suit)count[c.suit]=(count[c.suit]||0)+1});return Object.keys(count).sort((a,b)=>count[b]-count[a])[0]||"hearts"}
-function ai(){if(!turn||lock)return;let i=ps[turn].hand.findIndex(can);if(i<0){if(pendingAttack>0){let n=pendingAttack;for(let k=0;k<n;k++)draw(turn);pendingAttack=0;$("status").textContent=ps[turn].name+"가 공격을 막지 못해 "+n+"장을 뽑았습니다."}else draw(turn);next();render();if(turn)setTimeout(ai,450);return}play(turn,i)}
-function start(){pendingAttack=0;deck=newDeck();ps=["나","민트","코코아","라떼"].map(name=>({name,hand:[]}));for(let n=0;n<deal;n++)ps.forEach(p=>p.hand.push(deck.pop()));let first=deck.pop();while(first.joker||["A","2","J","K"].includes(first.rank)){deck.unshift(first);first=deck.pop()}pile=[first];active=first.suit;turn=0;dir=1;drew=false;$("setup").hidden=true;$("game").hidden=false;render()}
+function ai(){if(!turn||lock)return;let i=ps[turn].hand.findIndex(can);if(i<0){if(pendingA){for(let k=0;k<3;k++)draw(turn);pendingA=false;$("status").textContent=ps[turn].name+"가 A 공격을 막지 못해 3장을 뽑았습니다."}else if(pendingAttack>0){let n=pendingAttack;for(let k=0;k<n;k++)draw(turn);pendingAttack=0;$("status").textContent=ps[turn].name+"가 공격을 막지 못해 "+n+"장을 뽑았습니다."}else draw(turn);next();render();if(turn)setTimeout(ai,450);return}play(turn,i)}
+function start(){pendingAttack=0;pendingA=false;deck=newDeck();ps=["나","민트","코코아","라떼"].map(name=>({name,hand:[]}));for(let n=0;n<deal;n++)ps.forEach(p=>p.hand.push(deck.pop()));let first=deck.pop();while(first.joker||["A","2","J","K"].includes(first.rank)){deck.unshift(first);first=deck.pop()}pile=[first];active=first.suit;turn=0;dir=1;drew=false;$("setup").hidden=true;$("game").hidden=false;render()}
 document.querySelectorAll("[data-n]").forEach(b=>{b.addEventListener("click",()=>{deal=Number(b.dataset.n);document.querySelectorAll("[data-n]").forEach(x=>x.classList.toggle("selected",x===b));$("setup").dataset.deal=String(deal)})});
 $("start").addEventListener("click",start);
-$("draw").onclick=()=>{if(turn!==0||drew||(pendingAttack===0&&ps[0].hand.some(can)))return;if(pendingAttack>0){let n=pendingAttack;for(let k=0;k<n;k++)draw(0);pendingAttack=0;drew=true;$("status").textContent="공격을 막지 못해 "+n+"장을 뽑았습니다."}else drew=draw(0);render();if(!pendingAttack&&drew&&!ps[0].hand.some(can))$("status").textContent="낼 수 있는 카드가 없어 턴을 넘기세요."};
+$("draw").onclick=()=>{if(turn!==0||drew||((pendingAttack===0&&!pendingA)&&ps[0].hand.some(can)))return;if(pendingA){for(let k=0;k<3;k++)draw(0);pendingA=false;drew=true;$("status").textContent="A 공격을 막지 못해 3장을 뽑았습니다."}else if(pendingAttack>0){let n=pendingAttack;for(let k=0;k<n;k++)draw(0);pendingAttack=0;drew=true;$("status").textContent="공격을 막지 못해 "+n+"장을 뽑았습니다."}else drew=draw(0);render();if(!pendingAttack&&drew&&!ps[0].hand.some(can))$("status").textContent="낼 수 있는 카드가 없어 턴을 넘기세요."};
 $("pass").onclick=()=>{if(turn!==0||!drew)return;next();render();if(turn)setTimeout(ai,450)};
 $("one").onclick=()=>{$("status").textContent=ps[0].hand.length===1?"원카드 선언!":"카드가 한 장일 때 선언하세요."};
 document.querySelector('[data-n="7"]').classList.add("selected");

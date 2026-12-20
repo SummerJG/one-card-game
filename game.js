@@ -31,7 +31,7 @@ function play(p,i){if(lock||!can(ps[p].hand[i]))return;let c=ps[p].hand.splice(i
  else if(c.rank==="7"){active=c.suit;msg=ps[p].name+"가 7을 내고 무늬를 변경했습니다."}
  else{active=c.suit;msg=ps[p].name+"가 "+c.rank+" "+symbols[c.suit]+" 카드를 냈습니다."}
  if(!ps[p].hand.length){alert(ps[p].name+" 승리!");location.reload();return}
- const advance=()=>{if(extra){turn=p;drew=false;render();announce(msg);return}next();if(skip)next();render();announce(msg)};
+ const advance=()=>{if(c.rank==="7")msg=ps[p].name+"가 7을 내고 "+suitNames[active]+"("+symbols[active]+")로 무늬를 변경했습니다.";if(extra){turn=p;drew=false;render();announce(msg);return}next();if(skip)next();render();announce(msg)};
  if(c.rank==="7")chooseSuit(p,advance);else advance()
 }
 function best(h){let count={};h.forEach(c=>{if(c.suit)count[c.suit]=(count[c.suit]||0)+1});return Object.keys(count).sort((a,b)=>count[b]-count[a])[0]||"hearts"}

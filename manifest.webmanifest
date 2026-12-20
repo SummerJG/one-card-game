@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "ONE CARD",
+  "short_name": "원카드",
+  "description": "민트, 코코아, 라떼와 함께하는 4인 원카드",
+  "lang": "ko-KR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#171717",
+  "theme_color": "#171717",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
